@@ -1,0 +1,204 @@
+{
+  "name": "Posthare: alert when a post fails",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Note n1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -360
+      ],
+      "parameters": {
+        "content": "## Alert when a post fails\n\nEvery 10 minutes this looks for posts that failed on some or all accounts and sends one message per post to Telegram. Replace the last node with Slack, e-mail or anything else.\n\n1. Credential **Posthare API key**: type *Header Auth*, name `Authorization`, value `Bearer YOUR_KEY`. A read-only key is enough\n2. Add your Telegram credential and chat id\n\nWant it instantly? Use the Posthare Trigger node: github.com/posthare/n8n-nodes-posthare",
+        "width": 560,
+        "height": 340
+      }
+    },
+    {
+      "id": "t",
+      "name": "Every 10 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        40
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s",
+      "name": "Statuses to check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        40
+      ],
+      "parameters": {
+        "jsCode": "return ['failed', 'partial'].map((status) => ({ json: { status } }));"
+      }
+    },
+    {
+      "id": "l",
+      "name": "Latest posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        40
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://posthare.com/api/v1/posts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "={{ $json.status }}"
+            },
+            {
+              "name": "limit",
+              "value": "50"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Posthare API key"
+        }
+      }
+    },
+    {
+      "id": "n",
+      "name": "Only new ones",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        40
+      ],
+      "parameters": {
+        "jsCode": "// Remembers which posts were already reported. The memory works only when the workflow is active.\nconst memory = $getWorkflowStaticData('global');\nconst first = !memory.seen;\nconst seen = new Set(memory.seen ?? []);\nconst fresh = $input.all().flatMap((item) => item.json.data.posts).filter((post) => !seen.has(post.id));\nmemory.seen = [...seen, ...fresh.map((post) => post.id)].slice(-1000);\n// The first run only learns the old failures, so it does not flood you with messages.\nreturn first ? [] : fresh.map((post) => ({ json: { id: post.id } }));"
+      }
+    },
+    {
+      "id": "d",
+      "name": "Read the details",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        40
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://posthare.com/api/v1/posts/' + $json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Posthare API key"
+        }
+      }
+    },
+    {
+      "id": "m",
+      "name": "Send a Telegram message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        40
+      ],
+      "parameters": {
+        "chatId": "",
+        "text": "={{ 'Post ' + $json.data.id + ' needs attention\\n' + $json.data.targets.filter((t) => t.status === 'failed').map((t) => '• ' + t.platform + ' (' + t.account + '): ' + (t.error?.message ?? t.error ?? 'unknown reason')).join('\\n') + '\\nhttps://posthare.com/posts' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 10 minutes": {
+      "main": [
+        [
+          {
+            "node": "Statuses to check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Statuses to check": {
+      "main": [
+        [
+          {
+            "node": "Latest posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Latest posts": {
+      "main": [
+        [
+          {
+            "node": "Only new ones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only new ones": {
+      "main": [
+        [
+          {
+            "node": "Read the details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the details": {
+      "main": [
+        [
+          {
+            "node": "Send a Telegram message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

@@ -1,0 +1,239 @@
+{
+  "name": "Posthare: new blog post to the next free posting time",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Note n1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -340
+      ],
+      "parameters": {
+        "content": "## New blog post to social media\n\nEach new item in an RSS feed is scheduled at your next free posting time in Posthare. Nothing is published right away, so you can still edit or cancel it in the calendar.\n\n1. Credential **Posthare API key**: type *Header Auth*, name `Authorization`, value `Bearer YOUR_KEY`\n2. Put your feed address in the trigger\n3. Put your account ids in **Settings**\n4. Set your weekly posting times in Posthare",
+        "width": 520,
+        "height": 320
+      }
+    },
+    {
+      "id": "t",
+      "name": "New RSS item",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        40
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "feedUrl": "https://example.com/feed.xml"
+      }
+    },
+    {
+      "id": "s",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        40
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "account_ids",
+              "name": "account_ids",
+              "value": "12,31",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "q",
+      "name": "Next free time",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        40
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://posthare.com/api/v1/queue/next",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "account_ids",
+              "value": "={{ $json.account_ids }}"
+            },
+            {
+              "name": "count",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Posthare API key"
+        }
+      }
+    },
+    {
+      "id": "i",
+      "name": "Free time found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.data.slots.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "p",
+      "name": "Schedule the post",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        -40
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://posthare.com/api/v1/posts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'rss-' + ($('Settings').item.json.link).hash('sha256') }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  content: $('Settings').item.json.title + '\\n\\n' + $('Settings').item.json.link,\n  account_ids: $('Settings').item.json.account_ids.split(',').map(Number),\n  scheduled_at: $json.data.slots[0].scheduled_at\n}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Posthare API key"
+        }
+      }
+    },
+    {
+      "id": "e",
+      "name": "No free time",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        900,
+        160
+      ],
+      "parameters": {
+        "errorMessage": "Posthare has no free posting time. Add weekly posting times under Settings > Posting times."
+      }
+    }
+  ],
+  "connections": {
+    "New RSS item": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Next free time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Next free time": {
+      "main": [
+        [
+          {
+            "node": "Free time found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Free time found?": {
+      "main": [
+        [
+          {
+            "node": "Schedule the post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No free time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

@@ -1,0 +1,37 @@
+# Schedules a social media post when you publish a GitHub release.
+# Copy to .github/workflows/announce-release.yml in your repository, then add:
+#   secret   POSTHARE_API_KEY      a key with read and write access (Posthare: Settings > API & MCP)
+#   variable POSTHARE_ACCOUNT_IDS  for example 12,31
+# The post goes out one hour after the release, so you have time to edit or cancel it in Posthare.
+name: Announce release
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  announce:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Schedule the post
+        env:
+          POSTHARE_API_KEY: ${{ secrets.POSTHARE_API_KEY }}
+          ACCOUNT_IDS: ${{ vars.POSTHARE_ACCOUNT_IDS }}
+          PROJECT: ${{ github.event.repository.name }}
+          TITLE: ${{ github.event.release.name || github.event.release.tag_name }}
+          URL: ${{ github.event.release.html_url }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        run: |
+          jq -n \
+            --arg text "$PROJECT: $TITLE is out. $URL" \
+            --argjson accounts "[$ACCOUNT_IDS]" \
+            --arg time "$(date -u -d '+1 hour' +%Y-%m-%dT%H:%M:%SZ)" \
+            '{content: $text, account_ids: $accounts, scheduled_at: $time}' > post.json
+          curl -sS --fail-with-body https://posthare.com/api/v1/posts \
+            -H "Authorization: Bearer $POSTHARE_API_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Idempotency-Key: github-release-$RELEASE_ID" \
+            --data @post.json
