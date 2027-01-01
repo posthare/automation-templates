@@ -31,7 +31,7 @@ The first three have their own page with pictures, a recording, permissions and 
 2. Create a credential of the type **Header Auth**: name `Authorization`, value `Bearer YOUR_KEY`. Select it in every Posthare step.
 3. Follow the note inside the workflow, run it once by hand, then activate it.
 
-These templates use only built-in n8n nodes, so they work on n8n Cloud and on your own server. For your own workflows there is also a [Posthare node](https://github.com/posthare/n8n-nodes-posthare).
+These templates use only built-in n8n nodes, so they work on n8n Cloud and on your own server. For your own workflows there is also a [Posthare node](https://www.npmjs.com/package/@posthare/n8n-nodes-posthare) for self-hosted n8n.
 
 ### GitHub Actions
 
