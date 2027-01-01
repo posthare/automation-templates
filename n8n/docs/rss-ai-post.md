@@ -48,3 +48,5 @@ The key of an item is its link. Change **Settings > max_characters** for network
 ## How it was tested
 
 With n8n 2.50.23 and the unchanged workflow file: a normal article, a model that is down, and the same article twice. The Posthare API ran on a test server, and a local stand-in took the place of OpenAI and of the social network, so nothing was published.
+
+The notes on the canvas were rewritten after that test. The steps and their settings are the same.

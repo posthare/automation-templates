@@ -1,34 +1,67 @@
 {
-  "name": "Posthare: new blog post, written by AI, scheduled",
+  "name": "Turn new blog posts into social media posts with OpenAI, and schedule with Posthare",
   "nodes": [
     {
-      "id": "n1",
-      "name": "Note n1",
+      "id": "80995219-f78a-536b-8df7-c0df835bca9d",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        -320
+      ],
+      "parameters": {
+        "content": "### How it works\nThis workflow is for people who publish articles and want a short social post for each one, without posting by hand.\n\n1. The trigger looks in your RSS feed every hour for a new article.\n2. An AI step writes a short post from the text of the article.\n3. A code step adds the link from the feed and keeps the post within your limit.\n4. The post is scheduled at your next free posting time. Nothing goes out at once, so you can still edit or cancel it.\n\n### Setup\n1. **Posthare** (paid, 7-day trial, card required): create a key with read and write access under Settings > API & MCP. Add a *Header Auth* credential with the name `Authorization`. The value is the word Bearer, a space, and your key. Select it in the two Posthare steps.\n2. **OpenAI:** add your credential, or use another chat model.\n3. **New RSS item:** enter the address of your feed.\n4. **Settings:** enter your account IDs, for example `12,31`. You find them in the answer of `GET https://posthare.com/api/v1/accounts`.\n5. In Posthare, set your weekly posting times.\n6. Run it once by hand and check the post in the Posthare calendar.\n\n### Good to know\nThe workflow sends text only. Networks that need an image or a video do not accept the post.\n\n### Customization\nChange the voice and the maximum length in **Settings**. X allows 280 characters, Bluesky 300.",
+        "width": 580,
+        "height": 760
+      }
+    },
+    {
+      "id": "0707d257-da47-5bbb-b474-9c6cc9aa4537",
+      "name": "Section 1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -400
+        -320
       ],
       "parameters": {
-        "content": "## New blog post to social media, with AI\n\nEach new item in your feed becomes a short post, written by the AI step, and is scheduled at your next free posting time in Posthare. Nothing goes out at once, so you can still edit or cancel it in the calendar.\n\n1. Credential **Posthare API key**: type *Header Auth*, name `Authorization`, value `Bearer YOUR_KEY` (read and write)\n2. Credential **OpenAI**, or replace the model with any other chat model\n3. Put your feed address in the trigger\n4. Put your account ids in **Settings**\n5. Set your weekly posting times in Posthare",
-        "width": 560,
-        "height": 320
+        "content": "## Write a post from the article\nThe model gets the article as data and only writes text. If it fails, the workflow continues without it.",
+        "width": 780,
+        "height": 760,
+        "color": 7
       }
     },
     {
-      "id": "n2",
-      "name": "Note n2",
+      "id": "d19ae410-7d80-5d32-9b0c-3fc4f688a455",
+      "name": "Section 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        860,
-        -300
+        740,
+        -320
       ],
       "parameters": {
-        "content": "### The AI never decides alone\n\nThe link comes from the feed, not from the model. If the model fails or returns nothing, the post is the title and the link.",
-        "width": 360,
-        "height": 150
+        "content": "## Check the text\nThe link comes from the feed, not from the model. Without a text from the model, the post is the title and the link.",
+        "width": 430,
+        "height": 760,
+        "color": 7
+      }
+    },
+    {
+      "id": "896c6d59-761c-5a0d-9457-f8f9833fde4e",
+      "name": "Section 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1190,
+        -320
+      ],
+      "parameters": {
+        "content": "## Schedule, or stop\nWithout a free posting time, the workflow stops with an error. It never publishes at once instead.",
+        "width": 500,
+        "height": 760,
+        "color": 7
       }
     },
     {

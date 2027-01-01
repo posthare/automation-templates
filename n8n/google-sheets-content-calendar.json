@@ -1,19 +1,51 @@
 {
-  "name": "Posthare: content calendar from Google Sheets",
+  "name": "Schedule social media posts from Google Sheets and write the results back with Posthare",
   "nodes": [
     {
-      "id": "n1",
-      "name": "Note n1",
+      "id": "f9472569-bf83-5acc-a0e4-d676e2248290",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -320
+      ],
+      "parameters": {
+        "content": "### How it works\nThis workflow is for teams that plan their posts in a sheet and want to see there what was really published.\n\n1. Every 15 minutes, rows with the status `ready` are scheduled in Posthare. The status changes to `scheduled`, or to `error` with the reason.\n2. Rows with the status `scheduled` are checked. After the posting time, the status changes to `published`, `partial` or `failed`, with the link or the reason for each account.\n\n### Setup\n1. Name the tab `Posts` and use this first row: `text`, `media_url`, `account_ids`, `local_time`, `timezone`, `status`, `post_id`, `note`.\n2. **Posthare** (paid, 7-day trial, card required): create a key with read and write access under Settings > API & MCP. Add a *Header Auth* credential with the name `Authorization`. The value is the word Bearer, a space, and your key. Select it in the three Posthare steps.\n3. **Google Sheets:** add your credential and choose your sheet in all four Google Sheets steps.\n4. Add a row with account IDs such as `12,31`, a time such as `2027-02-01 09:00` and a time zone such as `Europe/Berlin`. You find the IDs in the answer of `GET https://posthare.com/api/v1/accounts`.\n5. Set the status to `ready` and run the workflow once by hand.\n\n### Customization\nChange the interval in the trigger. Use any other status, such as `idea`, for rows that the workflow must not touch.",
+        "width": 620,
+        "height": 920
+      }
+    },
+    {
+      "id": "9e973f16-6c85-5154-a36d-ebd449161198",
+      "name": "Section 1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -420
+        -320
       ],
       "parameters": {
-        "content": "## Content calendar from Google Sheets\n\nEvery 15 minutes:\n- rows with status `ready` are scheduled in Posthare and marked `scheduled` or `error`\n- rows with status `scheduled` get the real result: `published`, `partial` or `failed`, with the link or the reason for each account\n\nColumns: `text`, `media_url`, `account_ids` (12,31), `local_time` (2027-02-01 09:00), `timezone` (Europe/Berlin), `status`, `post_id`, `note`\n\n1. Credential **Posthare API key**: type *Header Auth*, name `Authorization`, value `Bearer YOUR_KEY` (read and write)\n2. Choose your sheet in all four Google Sheets nodes",
-        "width": 600,
-        "height": 380
+        "content": "## Schedule the rows that are ready\nA picture or video is uploaded first. If the upload fails, the post is not scheduled without it: the row gets `error` and the reason.",
+        "width": 1620,
+        "height": 560,
+        "color": 7
+      }
+    },
+    {
+      "id": "5ad733de-a70f-5edc-92b5-9b476e6383aa",
+      "name": "Section 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        260
+      ],
+      "parameters": {
+        "content": "## Write the real result back\nOne line for each account: the link, or the reason why it failed.",
+        "width": 1620,
+        "height": 340,
+        "color": 7
       }
     },
     {
@@ -256,7 +288,7 @@
       "typeVersion": 4.5,
       "position": [
         220,
-        320
+        420
       ],
       "parameters": {
         "documentId": {
@@ -287,7 +319,7 @@
       "typeVersion": 4.2,
       "position": [
         440,
-        320
+        420
       ],
       "parameters": {
         "method": "GET",
@@ -319,7 +351,7 @@
       "typeVersion": 2.2,
       "position": [
         660,
-        320
+        420
       ],
       "parameters": {
         "conditions": {
@@ -354,7 +386,7 @@
       "typeVersion": 4.5,
       "position": [
         880,
-        300
+        400
       ],
       "parameters": {
         "operation": "update",

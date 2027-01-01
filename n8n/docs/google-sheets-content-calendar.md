@@ -62,3 +62,5 @@ To schedule the same row a second time, change its text or its time.
 ## How it was tested
 
 With n8n 2.50.23 and the unchanged workflow file, through the real Google Sheets node: two good rows, a wrong account id, a picture that does not exist, a time in the past, and one post that failed on one of two accounts. The Posthare API ran on a test server. Local stand-ins took the place of Google and of the social network, so nothing was published. If something behaves differently with your sheet, write to support@posthare.com.
+
+The notes on the canvas were rewritten after that test. The steps and their settings are the same.
