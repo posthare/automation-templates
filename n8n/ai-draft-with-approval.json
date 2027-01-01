@@ -1,34 +1,67 @@
 {
-  "name": "Posthare: AI draft, human approval, scheduled post",
+  "name": "Draft social media posts with OpenAI, approve them in a form, and schedule with Posthare",
   "nodes": [
     {
       "id": "n1",
-      "name": "Note n1",
+      "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -420
+        -660,
+        -320
       ],
       "parameters": {
-        "content": "## AI writes, you approve, Posthare publishes\n\nYou enter a topic. The AI agent reads your latest posts for the tone and writes a draft. You edit it, choose the accounts, and approve or reject. Only an approved text is scheduled. If the model is not available, you get an empty page and write the text yourself.\n\n1. Credential **Posthare API key**: type *Header Auth*, name `Authorization`, value `Bearer YOUR_KEY` (read and write). Select it in every Posthare step, also in the tool **Latest posts**\n2. Credential **OpenAI**, or replace the model with any other chat model\n3. Credential **Basic Auth** in the form. Without it, anyone with the address could use your accounts\n4. Set your weekly posting times in Posthare",
-        "width": 620,
-        "height": 380
+        "content": "### How it works\nThis workflow is for people who want help with writing social posts, but do not want a model to publish in their name.\n\n1. You enter a topic and an optional link in a form.\n2. An AI agent reads your five latest posts for the tone and writes a draft.\n3. You edit the text, choose the accounts, and approve or reject.\n4. An approved post is scheduled at your next free posting time.\n\n### Setup\n1. **Posthare** (paid, 7-day trial, card required): create a key with read and write access under Settings > API & MCP. Add a *Header Auth* credential with the name `Authorization`. The value is the word Bearer, a space, and your key. Select it in the four Posthare steps.\n2. **OpenAI:** add your credential, or use another chat model that supports tools.\n3. **Form:** add a *Basic Auth* credential with a long password.\n4. In Posthare, set your weekly posting times.\n5. Run it once with a test topic and choose Reject. Then approve a post and check it in the Posthare calendar.\n\n### Good to know\nThe workflow sends text only. Networks that need an image or a video do not accept the post, and the last page shows the reason. Each new form entry creates a new post.\n\n### Customization\nAsk for approval in Slack, Telegram or Gmail with *Send and Wait for Response*.",
+        "width": 580,
+        "height": 760
       }
     },
     {
       "id": "n2",
-      "name": "Note n2",
+      "name": "Section: draft",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        900,
-        -260
+        -60,
+        -320
       ],
       "parameters": {
-        "content": "### The agent cannot publish\n\nIts only tool reads. The step that writes to Posthare comes after the approval page and uses the text you approved.",
-        "width": 360,
-        "height": 150
+        "content": "## Write a draft from your own posts\nThe agent has one tool, and that tool only reads. If the model fails, the next page opens empty and you write the text.",
+        "width": 780,
+        "height": 760,
+        "color": 7
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Section: approval",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        -320
+      ],
+      "parameters": {
+        "content": "## A person decides\nNothing is sent before you approve. The text from this page is used, not the text from the model.",
+        "width": 430,
+        "height": 760,
+        "color": 7
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Section: schedule",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1190,
+        -320
+      ],
+      "parameters": {
+        "content": "## Schedule, or say why not\nTakes the next free posting time of the chosen accounts. If there is none, or Posthare refuses the post, the last page shows the reason.",
+        "width": 1120,
+        "height": 760,
+        "color": 7
       }
     },
     {
