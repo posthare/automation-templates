@@ -17,6 +17,8 @@ The first three have their own page with pictures, a recording, permissions and 
 
 ![AI draft with human approval: topic, draft, edit, approve](n8n/images/ai-draft-with-approval.gif)
 
+[Watch it as a video (24 seconds)](https://youtu.be/L-cA84fitto)
+
 ## Setup
 
 1. Create a [Posthare account](https://posthare.com/signup) and connect your social accounts. The API is part of every plan, including the 7-day trial (a card is required).
