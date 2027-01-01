@@ -84,4 +84,10 @@ Switch back if you like. Keep a copy of the old scenario, and cancel the plan in
 
 ## What we tested
 
-On 2 January 2027, against the live service with a real Pinterest account: the account list, the board list, the picture from an address, and saving a post with these Pinterest options as a draft. We published nothing and did not run the steps inside Make itself. If something behaves differently there, write to support@posthare.com and we will correct this page.
+On 2 January 2027, on the live service with a real Pinterest account:
+
+- the account list and the board list
+- taking over a picture from an address
+- planning a Pin with a board, a title and a link, as above. Sent a second time with the same key, it returned the same post and made no second one
+
+We cancelled this planned Pin, so it was never published. Posthare has published real Pins to this account in the same way before, the last one on 17 November 2026. We used our Claude connector for the test, which runs on the same service as the API. We did not run the steps inside Make itself. If something behaves differently there, write to support@posthare.com and we will correct this page.
