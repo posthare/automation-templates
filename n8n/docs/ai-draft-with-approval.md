@@ -48,4 +48,6 @@ The agent has one tool, and that tool only reads. The step that writes to Postha
 
 ## How it was tested
 
-With n8n 2.50.23 and the unchanged workflow file: approve, reject, a model that is down, a text that is too long, no free posting time, and a visit without the password. The Posthare API ran on a test server, and a local stand-in took the place of OpenAI and of the social network, so nothing was published. Later only the notes on the canvas were rewritten; the steps and their connections are the same.
+With n8n 2.50.24 and the unchanged workflow file: approve, reject, a model that is down, a text that is too long, no free posting time, and a visit without the password. The Posthare API ran on a test server, and a local stand-in took the place of OpenAI and of the social network, so nothing was published.
+
+The workflow uses version 3.1 of the AI Agent node. An older n8n may not know it.
