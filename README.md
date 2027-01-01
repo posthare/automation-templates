@@ -9,6 +9,7 @@ Ready workflows that schedule social media posts with [Posthare](https://posthar
 | [AI draft with human approval](n8n/docs/ai-draft-with-approval.md) | Topic > AI agent > you edit and approve > schedule | No |
 | [`rss-to-next-free-slot.json`](n8n/rss-to-next-free-slot.json) | The same as the first one, without AI: title and link | No |
 | [`failed-post-alert.json`](n8n/failed-post-alert.json) | Sends a Telegram message when a post fails, with the reason per account | It only reads |
+| [Make: Pinterest 401 InactiveConsumer](make/pinterest-401-inactiveconsumer.md) | Three ways to get Pins out while Make's Pinterest module is down, one of them free | Your choice |
 | [`announce-release.yml`](github-actions/announce-release.yml) | GitHub Action: schedules a post one hour after you publish a release | No |
 
 The story behind them, and what we broke on purpose: [How to automate social media posting with n8n and Posthare](https://posthare.com/blog/automate-social-media-posting-with-n8n?utm_source=github&utm_medium=repository&utm_campaign=posthare_global_launch_2026&utm_content=automation-templates).
