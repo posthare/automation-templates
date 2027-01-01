@@ -11,6 +11,8 @@ Ready workflows that schedule social media posts with [Posthare](https://posthar
 | [`failed-post-alert.json`](n8n/failed-post-alert.json) | Sends a Telegram message when a post fails, with the reason per account | It only reads |
 | [`announce-release.yml`](github-actions/announce-release.yml) | GitHub Action: schedules a post one hour after you publish a release | No |
 
+The story behind them, and what we broke on purpose: [How to automate social media posting with n8n and Posthare](https://posthare.com/blog/automate-social-media-posting-with-n8n?utm_source=github&utm_medium=repository&utm_campaign=posthare_global_launch_2026&utm_content=automation-templates).
+
 The first three have their own page with pictures, a recording, permissions and a list of what happens when something fails.
 
 ![AI draft with human approval: topic, draft, edit, approve](n8n/images/ai-draft-with-approval.gif)
