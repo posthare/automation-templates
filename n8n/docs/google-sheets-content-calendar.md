@@ -55,7 +55,7 @@ What the test run wrote into the last three columns:
 | Wrong account id, missing text, time in the past, unreadable media | The row gets `error` and the reason. Correct it and set it to `ready` again |
 | The media upload fails | The post is not scheduled without its picture. The row gets `error` |
 | Google Sheets cannot be reached after the post was scheduled | The row is still `ready`. The next run sends the same key, and Posthare returns the existing post instead of making a second one (for 24 hours) |
-| One account fails, another works | `partial`, with one line per account. Press **Try again** in Posthare: only the failed account is sent again |
+| One account fails, another works | `partial`, with one line per account. Press **Retry this account** in Posthare: only the failed account is sent again |
 
 To schedule the same row a second time, change its text or its time.
 
