@@ -4,10 +4,16 @@ Ready workflows that schedule social media posts with [Posthare](https://posthar
 
 | Template | What it does | Publishes at once? |
 |---|---|---|
-| [`n8n/rss-to-next-free-slot.json`](n8n/rss-to-next-free-slot.json) | Schedules each new blog post at your next free posting time | No |
-| [`n8n/google-sheets-content-calendar.json`](n8n/google-sheets-content-calendar.json) | Schedules rows of a Google Sheet and writes the result back | No |
-| [`n8n/failed-post-alert.json`](n8n/failed-post-alert.json) | Sends a Telegram message when a post fails, with the reason per account | It only reads |
-| [`github-actions/announce-release.yml`](github-actions/announce-release.yml) | Schedules a post one hour after you publish a GitHub release | No |
+| [New blog post, written by AI](n8n/docs/rss-ai-post.md) | RSS feed > AI text > your next free posting time | No |
+| [Content calendar in Google Sheets](n8n/docs/google-sheets-content-calendar.md) | Sheet > schedule > writes the real result back, per account | No |
+| [AI draft with human approval](n8n/docs/ai-draft-with-approval.md) | Topic > AI agent > you edit and approve > schedule | No |
+| [`rss-to-next-free-slot.json`](n8n/rss-to-next-free-slot.json) | The same as the first one, without AI: title and link | No |
+| [`failed-post-alert.json`](n8n/failed-post-alert.json) | Sends a Telegram message when a post fails, with the reason per account | It only reads |
+| [`announce-release.yml`](github-actions/announce-release.yml) | GitHub Action: schedules a post one hour after you publish a release | No |
+
+The first three have their own page with pictures, a recording, permissions and a list of what happens when something fails.
+
+![AI draft with human approval: topic, draft, edit, approve](n8n/images/ai-draft-with-approval.gif)
 
 ## Setup
 

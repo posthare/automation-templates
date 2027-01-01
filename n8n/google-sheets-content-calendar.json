@@ -8,12 +8,12 @@
       "typeVersion": 1,
       "position": [
         -60,
-        -360
+        -420
       ],
       "parameters": {
-        "content": "## Content calendar from Google Sheets\n\nEvery 15 minutes, rows with status `ready` are scheduled in Posthare and marked `scheduled` or `error`.\n\nColumns: `text`, `media_url`, `account_ids` (12,31), `local_time` (2027-02-01 09:00), `timezone` (Europe/Berlin), `status`, `post_id`, `note`\n\n1. Credential **Posthare API key**: type *Header Auth*, name `Authorization`, value `Bearer YOUR_KEY`\n2. Choose your sheet in both Google Sheets nodes",
-        "width": 560,
-        "height": 340
+        "content": "## Content calendar from Google Sheets\n\nEvery 15 minutes:\n- rows with status `ready` are scheduled in Posthare and marked `scheduled` or `error`\n- rows with status `scheduled` get the real result: `published`, `partial` or `failed`, with the link or the reason for each account\n\nColumns: `text`, `media_url`, `account_ids` (12,31), `local_time` (2027-02-01 09:00), `timezone` (Europe/Berlin), `status`, `post_id`, `note`\n\n1. Credential **Posthare API key**: type *Header Auth*, name `Authorization`, value `Bearer YOUR_KEY` (read and write)\n2. Choose your sheet in all four Google Sheets nodes",
+        "width": 600,
+        "height": 380
       }
     },
     {
@@ -157,14 +157,26 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify((() => {\n  const row = $('Rows with status ready').item.json;\n  const post = {\n    content: String(row.text),\n    account_ids: String(row.account_ids).split(',').map(Number),\n    scheduled_local: row.local_time,\n    scheduled_timezone: row.timezone\n  };\n  if (row.media_url) post.media_ids = [$json.data.id];\n  return post;\n})()) }}"
+        "jsonBody": "={{ JSON.stringify((() => {\n  const row = $('Rows with status ready').item.json;\n  const post = {\n    content: String(row.text),\n    account_ids: String(row.account_ids).split(',').map(Number),\n    scheduled_local: row.local_time,\n    scheduled_timezone: row.timezone\n  };\n  if (row.media_url) post.media_ids = [$json.data.id];\n  return post;\n})()) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'sheet-' + (JSON.stringify([$('Rows with status ready').item.json.row_number, $('Rows with status ready').item.json.text, $('Rows with status ready').item.json.local_time])).hash('sha256') }}"
+            }
+          ]
+        }
       },
       "credentials": {
         "httpHeaderAuth": {
           "id": "",
           "name": "Posthare API key"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
     },
     {
       "id": "u",
@@ -236,6 +248,140 @@
         "looseTypeValidation": true,
         "options": {}
       }
+    },
+    {
+      "id": "g2",
+      "name": "Rows with status scheduled",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        320
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Posts"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "status",
+              "lookupValue": "scheduled"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "r",
+      "name": "Read the result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        320
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://posthare.com/api/v1/posts/' + $json.post_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Posthare API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "d",
+      "name": "Finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.data?.done ?? false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "u2",
+      "name": "Write the final status",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Posts"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "row_number"
+          ],
+          "value": {
+            "row_number": "={{ $('Rows with status scheduled').item.json.row_number }}",
+            "status": "={{ $json.data.status }}",
+            "note": "={{ $json.data.status === 'cancelled' ? 'Cancelled in Posthare' : $json.data.targets.map((t) => t.account + ' (' + t.platform + '): ' + (t.status === 'published' ? (t.url ?? 'published') : (t.error ?? t.status))).join('\\n') }}"
+          },
+          "schema": []
+        },
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -244,6 +390,11 @@
         [
           {
             "node": "Rows with status ready",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Rows with status scheduled",
             "type": "main",
             "index": 0
           }
@@ -290,17 +441,6 @@
         ]
       ]
     },
-    "Schedule the post": {
-      "main": [
-        [
-          {
-            "node": "Write the result",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Media uploaded?": {
       "main": [
         [
@@ -313,6 +453,50 @@
         [
           {
             "node": "Write the result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule the post": {
+      "main": [
+        [
+          {
+            "node": "Write the result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows with status scheduled": {
+      "main": [
+        [
+          {
+            "node": "Read the result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the result": {
+      "main": [
+        [
+          {
+            "node": "Finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finished?": {
+      "main": [
+        [
+          {
+            "node": "Write the final status",
             "type": "main",
             "index": 0
           }
